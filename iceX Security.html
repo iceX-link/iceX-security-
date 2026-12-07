@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>iceX Security</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --text: #fff; --body: #f2f6f3;
+  --accent: #00ff66; --line: rgba(0,255,102,.32); --glow: rgba(0,255,102,.45); --soft: rgba(0,255,102,.08);
+  --red: #ff2a2a; --red-line: rgba(255,42,42,.6);
+  --card: rgba(4,8,6,.86);
+  color-scheme: dark; box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #000; }
+body { color: var(--text); font-family: "Vazirmatn", Tahoma, "Segoe UI", system-ui, sans-serif; font-weight: 800; line-height: 2; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+#rain { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: .5; }
+.wrap { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; padding: 14px 18px 14px; min-height: 100vh; display: flex; flex-direction: column; }
+
+/* top bar */
+.bar { direction: ltr; display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 20; }
+.dd { position: relative; }
+.pill { display: inline-flex; align-items: center; gap: 10px; font: inherit; font-weight: 800; font-size: 1rem; line-height: 1.4; color: #fff; background: rgba(0,0,0,.72); border: 1.5px solid var(--line); border-radius: 999px; padding: 9px 18px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .2s, transform .15s; }
+.pill:active { transform: scale(.96); }
+.pill svg { width: 18px; height: 18px; }
+.dot { width: 18px; height: 18px; border-radius: 50%; flex: none; }
+.menu { position: absolute; top: calc(100% + 8px); min-width: 210px; max-height: 62vh; overflow-y: auto; padding: 8px; background: #0a0b10; border: 1.5px solid var(--line); border-radius: 20px; box-shadow: 0 18px 50px rgba(0,0,0,.7); opacity: 0; visibility: hidden; transform: translateY(-10px) scale(.94); transform-origin: top; transition: opacity .22s ease, transform .26s cubic-bezier(.2,.9,.25,1.15), visibility 0s linear .26s; }
+#cm { left: 0; } #lm { right: 0; }
+.menu.open { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.opt { display: flex; align-items: center; gap: 14px; width: 100%; font: inherit; font-weight: 800; font-size: 1rem; text-align: start; color: #fff; background: none; border: 0; border-radius: 14px; padding: 12px 14px; cursor: pointer; opacity: 0; transform: translateY(-6px); transition: background .15s, opacity .25s, transform .25s; }
+.menu.open .opt { opacity: 1; transform: none; }
+.opt:hover, .opt.sel { background: var(--soft); }
+.opt.sel { background: var(--line); }
+
+/* hero */
+.hero { text-align: center; padding: 20px 0 30px; }
+h1 { direction: ltr; margin: 0; line-height: 1; font-weight: 900; }
+h1 .a { display: block; font-size: clamp(4.2rem, 22vw, 7rem); letter-spacing: -.03em; color: #fff; text-shadow: 0 0 40px var(--glow); }
+h1 .b { display: block; margin-top: 6px; font-size: clamp(1.5rem, 8vw, 2.6rem); letter-spacing: .42em; padding-left: .42em; color: var(--accent); text-transform: uppercase; text-shadow: 0 0 18px var(--glow); }
+.tagline { margin: 26px auto 0; max-width: 30rem; font-size: 1.2rem; font-weight: 900; line-height: 1.9; }
+.tagline small { display: block; margin-top: 6px; font-size: .95rem; font-weight: 800; color: var(--body); }
+
+/* cards */
+.card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px 12px; margin-top: 8px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.card::before { content: ""; position: absolute; top: 16px; bottom: 16px; inset-inline-start: 0; width: 3px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+.num { display: block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .75rem; font-weight: 700; letter-spacing: .2em; color: var(--accent); }
+.card h2 { margin: 2px 0 6px; font-size: 1.2rem; font-weight: 900; }
+.card p { margin: 0; font-size: 1rem; font-weight: 800; color: var(--body); line-height: 1.9; }
+.card.warn { border-color: var(--red-line); background: rgba(24,4,4,.88); }
+.card.warn::before { background: var(--red); box-shadow: 0 0 14px var(--red); }
+.card.warn .num { color: var(--red); }
+
+.closing { margin: 8px 0; text-align: center; padding: 20px 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: rgba(0,0,0,.8); border-radius: 16px; }
+.closing h3 { margin: 0 0 8px; font-size: 1.6rem; font-weight: 900; color: var(--accent); text-shadow: 0 0 14px var(--glow); line-height: 1.8; }
+.closing p { margin: 0; font-size: 1.15rem; font-weight: 900; line-height: 2; }
+
+.icex-btn { display: block; margin-top: auto; padding: 22px 16px; direction: ltr; text-align: center; text-decoration: none; font-size: 2.1rem; font-weight: 900; letter-spacing: .06em; color: #fff; background: #03050d; border: 2px solid var(--line); border-radius: 22px; box-shadow: 0 0 26px var(--soft); position: relative; overflow: hidden; animation: halo 2.4s ease-in-out infinite; -webkit-tap-highlight-color: transparent; transition: transform .15s; }
+.icex-btn::after { content: ""; position: absolute; top: 0; bottom: 0; left: -45%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.22), transparent); transform: skewX(-18deg); animation: sweep 2.6s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes halo { 0%, 100% { box-shadow: 0 0 14px var(--soft); border-color: var(--line); } 50% { box-shadow: 0 0 34px var(--glow), 0 0 64px var(--soft); border-color: var(--accent); } }
+@keyframes sweep { from { left: -45%; } to { left: 110%; } }
+.icex-btn:active { transform: scale(.98); }
+footer { margin-top: 28px; text-align: center; direction: ltr; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .72rem; font-weight: 700; letter-spacing: .15em; color: rgba(255,255,255,.55); }
+</style>
+</head>
+<body>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="wrap">
+  <div class="bar">
+    <div class="dd">
+      <button class="pill" id="cb" type="button"><span class="dot" id="cd"></span><span id="cn"></span></button>
+      <div class="menu" id="cm"></div>
+    </div>
+    <div class="dd">
+      <button class="pill" id="lb" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+        <span id="ln"></span>
+      </button>
+      <div class="menu" id="lm"></div>
+    </div>
+  </div>
+
+  <header class="hero">
+    <h1><span class="a">iceX</span><span class="b">Security</span></h1>
+    <p class="tagline"><span data-i="0"></span><small data-i="1"></small></p>
+  </header>
+
+  <section class="card"><span class="num">01</span><h2 data-i="2"></h2><p data-i="3"></p></section>
+  <section class="card"><span class="num">02</span><h2 data-i="4"></h2><p data-i="5"></p></section>
+  <section class="card"><span class="num">03</span><h2 data-i="6"></h2><p data-i="7"></p></section>
+  <section class="card"><span class="num">04</span><h2 data-i="8"></h2><p data-i="9"></p></section>
+  <section class="card"><span class="num">05</span><h2 data-i="10"></h2><p data-i="11"></p></section>
+  <section class="card warn"><span class="num">06</span><h2 data-i="12"></h2><p data-i="13"></p></section>
+  <section class="card warn"><span class="num">07</span><h2 data-i="14"></h2><p data-i="15"></p></section>
+
+  <section class="closing"><h3 data-i="16"></h3><p data-i="17"></p></section>
+
+  <a class="icex-btn" href="https://icex-link.github.io/iceX/" target="_blank" rel="noopener">iceX</a>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var LANGS = [['en','English','ltr'],['fa','فارسی','rtl'],['ar','العربية','rtl'],['es','Español','ltr'],['fr','Français','ltr'],['de','Deutsch','ltr'],['pt','Português','ltr'],['it','Italiano','ltr'],['ru','Русский','ltr'],['uk','Українська','ltr'],['pl','Polski','ltr'],['nl','Nederlands','ltr'],['sv','Svenska','ltr'],['tr','Türkçe','ltr'],['ur','اردو','rtl'],['hi','हिन्दी','ltr'],['id','Bahasa Indonesia','ltr'],['vi','Tiếng Việt','ltr'],['zh','中文','ltr'],['ja','日本語','ltr'],['ko','한국어','ltr']];
+  var HEX = ['#a8d4ff','#ff4d4d','#ff2d6f','#ff8c1a','#ffc21a','#ffe933','#a6f02e','#00ff66','#1fd49a','#19d6c8','#2ee6ff','#4aa3ff','#5470ff','#a95bff','#ff5cc8'];
+  var CN = {
+    fa:['آبی یخی','قرمز','زرشکی','نارنجی','کهربایی','زرد','لیمویی','سبز','زمردی','فیروزه‌ای','سیان','آسمانی','آبی','بنفش','صورتی'],
+    en:['Ice Blue','Red','Crimson','Orange','Amber','Yellow','Lime','Green','Emerald','Teal','Cyan','Sky','Blue','Purple','Pink'],
+    ar:['أزرق جليدي','أحمر','قرمزي','برتقالي','كهرماني','أصفر','ليموني','أخضر','زمردي','تركوازي','سماوي','أزرق سماوي','أزرق','بنفسجي','وردي'],
+    tr:['Buz Mavisi','Kırmızı','Koyu Kırmızı','Turuncu','Kehribar','Sarı','Limon Yeşili','Yeşil','Zümrüt','Turkuaz','Camgöbeği','Gök Mavisi','Mavi','Mor','Pembe'],
+    ru:['Ледяной','Красный','Малиновый','Оранжевый','Янтарный','Жёлтый','Лаймовый','Зелёный','Изумрудный','Бирюзовый','Циан','Небесный','Синий','Фиолетовый','Розовый']
+  };
+  var T = {
+    fa:['امنیت شما، تعهد ماست.','داده‌های شما متعلق به خودتان است؛ این اصل در هسته‌ی تمام محصولات iceX قرار دارد.',
+      'درباره‌ی iceX','iceX یک شرکت فناوری و توسعه‌ی بازی است. تاکنون مجموعه‌ای از بازی‌ها و برنامه‌های متنوع را طراحی و عرضه کرده‌ایم و چند محصول دیگر در صف انتشار قرار دارند.',
+      'امنیت، بخشی از طراحی','ما فقط نرم‌افزار نمی‌سازیم. امنیت و حریم خصوصی شما را از همان ابتدا در ساختار هر محصول لحاظ می‌کنیم؛ چون این یکی از مهم‌ترین اولویت‌های ماست.',
+      'داده‌ها فقط روی دستگاه شما','تمام برنامه‌های iceX، از جمله برنامه‌های تماس صوتی و تصویری، اطلاعات را صرفاً روی گوشی خود شما ذخیره می‌کنند.',
+      'رمزنگاری روی دستگاه','تماس‌ها و فعالیت‌های شما در برنامه‌ها روی دستگاه خودتان رمزنگاری می‌شود.',
+      'استقلال کامل','iceX یک شرکت کاملاً مستقل و خصوصی است و به هیچ دولتی در هیچ نقطه‌ی جهان وابسته نیست.',
+      'مسئولیت امنیت دستگاه','از آن‌جا که اطلاعات روی گوشی شما ذخیره می‌شود، هر کسی که به گوشی و رمز عبور شما دسترسی داشته باشد به اطلاعات شما هم دسترسی دارد. رمز عبور قوی انتخاب کنید و دستگاه خود را محافظت کنید.',
+      'فضای امن برای همه','برای امنیت بیشتر خود، از بحث‌های سیاسی و رفتارهایی که موجب ناراحتی یا آزار دیگران می‌شود پرهیز کنید.',
+      'لطفاً از برنامه‌های ما به‌درستی استفاده کنید.','برنامه‌های ما آزاد و بدون محدودیت هستند؛ اما استفاده‌ی درست و مسئولانه از آن‌ها وظیفه‌ی انسانی هر فرد است.'],
+    en:['Your security is our commitment.','Your data belongs to you. This principle sits at the core of every iceX product.',
+      'About iceX','iceX is a technology and game development company. We have built a range of games and apps, and several more products are in the release queue.',
+      'Security by design','We don’t just build software. Security and privacy are built into the foundation of every product from day one, because they are among our highest priorities.',
+      'Data stays on your device','All iceX apps, including our voice and video calling apps, store information only on your own phone.',
+      'On-device encryption','Your calls and your activity inside the apps are encrypted on your own device.',
+      'Complete independence','iceX is a fully independent, private company and is not affiliated with any government anywhere in the world.',
+      'Your device, your responsibility','Because data is stored on your phone, anyone who has access to your phone and password can access your information. Choose a strong password and keep your device protected.',
+      'A safe space for everyone','For your own safety, avoid political debates and any behavior that upsets or harasses others.',
+      'Please use our apps responsibly.','Our apps are free and unrestricted, but using them properly and responsibly is the human duty of every person.'],
+    ar:['أمنك هو التزامنا.','بياناتك ملك لك. هذا المبدأ هو جوهر كل منتجات iceX.',
+      'عن iceX','iceX شركة تقنية وتطوير ألعاب. أنشأنا حتى الآن مجموعة متنوعة من الألعاب والتطبيقات، وهناك منتجات أخرى في قائمة الإطلاق.',
+      'الأمان من التصميم','نحن لا نصنع البرمجيات فحسب. نضع الأمان والخصوصية في أساس كل منتج منذ البداية، لأنهما من أهم أولوياتنا.',
+      'بياناتك على جهازك فقط','تخزّن جميع تطبيقات iceX، ومنها تطبيقات المكالمات الصوتية والمرئية، المعلومات على هاتفك أنت فقط.',
+      'تشفير على الجهاز','يتم تشفير مكالماتك ونشاطك داخل التطبيقات على جهازك أنت.',
+      'استقلال كامل','iceX شركة مستقلة وخاصة بالكامل، وغير تابعة لأي حكومة في أي مكان في العالم.',
+      'مسؤولية أمان جهازك','بما أن البيانات تُخزَّن على هاتفك، فإن أي شخص يصل إلى هاتفك وكلمة المرور يمكنه الوصول إلى معلوماتك. اختر كلمة مرور قوية واحمِ جهازك.',
+      'مساحة آمنة للجميع','لأمانك، تجنّب النقاشات السياسية وأي سلوك يزعج الآخرين أو يضايقهم.',
+      'يرجى استخدام تطبيقاتنا بمسؤولية.','تطبيقاتنا حرة وبلا قيود، لكن الاستخدام الصحيح والمسؤول لها واجب إنساني على كل فرد.'],
+    tr:['Güvenliğiniz bizim taahhüdümüzdür.','Verileriniz size aittir. Bu ilke, tüm iceX ürünlerinin merkezindedir.',
+      'iceX Hakkında','iceX, bir teknoloji ve oyun geliştirme şirketidir. Bugüne kadar çeşitli oyunlar ve uygulamalar geliştirdik; birkaç ürün daha yayın sırasında.',
+      'Tasarımdan gelen güvenlik','Yalnızca yazılım üretmiyoruz. Güvenlik ve gizlilik, en önemli önceliklerimiz olduğu için her ürünün temeline en baştan yerleştirilir.',
+      'Veriler yalnızca cihazınızda','Sesli ve görüntülü arama uygulamaları dahil tüm iceX uygulamaları bilgileri yalnızca sizin telefonunuzda saklar.',
+      'Cihaz üzerinde şifreleme','Aramalarınız ve uygulamalardaki işlemleriniz kendi cihazınızda şifrelenir.',
+      'Tam bağımsızlık','iceX tamamen bağımsız, özel bir şirkettir ve dünyadaki hiçbir devlete bağlı değildir.',
+      'Cihaz güvenliği sizin sorumluluğunuzda','Veriler telefonunuzda saklandığı için telefonunuza ve şifrenize erişen herkes bilgilerinize de erişebilir. Güçlü bir şifre seçin ve cihazınızı koruyun.',
+      'Herkes için güvenli alan','Kendi güvenliğiniz için siyasi tartışmalardan ve başkalarını rahatsız eden davranışlardan kaçının.',
+      'Lütfen uygulamalarımızı doğru kullanın.','Uygulamalarımız özgür ve kısıtlamasızdır; ancak onları doğru ve sorumlu kullanmak her insanın insani görevidir.'],
+    ru:['Ваша безопасность — наше обязательство.','Ваши данные принадлежат вам. Этот принцип лежит в основе каждого продукта iceX.',
+      'Об iceX','iceX — технологическая компания и студия разработки игр. Мы уже создали разнообразные игры и приложения, ещё несколько продуктов готовятся к выпуску.',
+      'Безопасность по замыслу','Мы не просто создаём программы. Безопасность и конфиденциальность закладываются в основу каждого продукта с самого начала — это один из наших главных приоритетов.',
+      'Данные только на вашем устройстве','Все приложения iceX, включая приложения для голосовых и видеозвонков, хранят информацию только на вашем телефоне.',
+      'Шифрование на устройстве','Ваши звонки и действия в приложениях шифруются на вашем собственном устройстве.',
+      'Полная независимость','iceX — полностью независимая частная компания, не связанная ни с одним правительством в мире.',
+      'Безопасность устройства — ваша ответственность','Поскольку данные хранятся на вашем телефоне, любой, кто получит доступ к телефону и паролю, получит доступ и к вашей информации. Выберите надёжный пароль и защищайте своё устройство.',
+      'Безопасное пространство для всех','Ради собственной безопасности избегайте политических споров и поведения, которое огорчает или задевает других.',
+      'Пожалуйста, используйте наши приложения правильно.','Наши приложения свободны и без ограничений, но правильное и ответственное их использование — человеческий долг каждого.'],
+    es:['Tu seguridad es nuestro compromiso.','Tus datos te pertenecen. Este principio está en el centro de cada producto de iceX.','Sobre iceX','iceX es una empresa de tecnología y desarrollo de videojuegos. Hemos creado una variedad de juegos y aplicaciones, y varios productos más están en cola de lanzamiento.','Seguridad desde el diseño','No solo creamos software. La seguridad y la privacidad se integran en la base de cada producto desde el primer día, porque son una de nuestras mayores prioridades.','Los datos se quedan en tu dispositivo','Todas las aplicaciones de iceX, incluidas las de llamadas de voz y video, guardan la información solo en tu propio teléfono.','Cifrado en el dispositivo','Tus llamadas y tu actividad dentro de las aplicaciones se cifran en tu propio dispositivo.','Independencia total','iceX es una empresa totalmente independiente y privada, sin vínculo con ningún gobierno del mundo.','Tu dispositivo, tu responsabilidad','Como los datos se guardan en tu teléfono, cualquiera con acceso a tu teléfono y contraseña puede acceder a tu información. Elige una contraseña segura y protege tu dispositivo.','Un espacio seguro para todos','Por tu propia seguridad, evita los debates políticos y cualquier conducta que moleste o acose a otros.','Usa nuestras aplicaciones con responsabilidad.','Nuestras aplicaciones son libres y sin restricciones, pero usarlas de forma correcta y responsable es un deber humano de cada persona.'],
+    fr:['Votre sécurité est notre engagement.','Vos données vous appartiennent. Ce principe est au cœur de chaque produit iceX.','À propos d’iceX','iceX est une entreprise de technologie et de développement de jeux. Nous avons déjà créé divers jeux et applications, et plusieurs autres produits sont en file de publication.','La sécurité dès la conception','Nous ne faisons pas que du logiciel. La sécurité et la confidentialité sont intégrées dès le départ à la base de chaque produit, car elles figurent parmi nos plus hautes priorités.','Les données restent sur votre appareil','Toutes les applications iceX, y compris celles d’appels audio et vidéo, stockent les informations uniquement sur votre téléphone.','Chiffrement sur l’appareil','Vos appels et votre activité dans les applications sont chiffrés sur votre propre appareil.','Indépendance totale','iceX est une entreprise entièrement indépendante et privée, sans lien avec aucun gouvernement dans le monde.','Votre appareil, votre responsabilité','Les données étant stockées sur votre téléphone, toute personne ayant accès à votre téléphone et à votre mot de passe peut accéder à vos informations. Choisissez un mot de passe solide et protégez votre appareil.','Un espace sûr pour tous','Pour votre sécurité, évitez les débats politiques et tout comportement qui dérange ou harcèle les autres.','Merci d’utiliser nos applications de façon responsable.','Nos applications sont libres et sans restriction, mais bien les utiliser, de façon responsable, est un devoir humain de chacun.'],
+    de:['Ihre Sicherheit ist unser Versprechen.','Ihre Daten gehören Ihnen. Dieses Prinzip steht im Mittelpunkt jedes iceX-Produkts.','Über iceX','iceX ist ein Technologie- und Spieleentwicklungsunternehmen. Wir haben bereits eine Reihe von Spielen und Apps entwickelt, weitere Produkte stehen kurz vor der Veröffentlichung.','Sicherheit von Grund auf','Wir entwickeln nicht nur Software. Sicherheit und Datenschutz sind von Anfang an im Fundament jedes Produkts verankert, denn sie gehören zu unseren wichtigsten Prioritäten.','Daten bleiben auf Ihrem Gerät','Alle iceX-Apps, auch unsere Sprach- und Videoanruf-Apps, speichern Informationen ausschließlich auf Ihrem eigenen Telefon.','Verschlüsselung auf dem Gerät','Ihre Anrufe und Ihre Aktivitäten in den Apps werden auf Ihrem eigenen Gerät verschlüsselt.','Vollständige Unabhängigkeit','iceX ist ein vollständig unabhängiges, privates Unternehmen und mit keiner Regierung der Welt verbunden.','Ihr Gerät, Ihre Verantwortung','Da die Daten auf Ihrem Telefon gespeichert sind, kann jeder mit Zugriff auf Telefon und Passwort Ihre Informationen einsehen. Wählen Sie ein starkes Passwort und schützen Sie Ihr Gerät.','Ein sicherer Raum für alle','Meiden Sie zu Ihrer eigenen Sicherheit politische Debatten und Verhalten, das andere verärgert oder belästigt.','Bitte nutzen Sie unsere Apps verantwortungsvoll.','Unsere Apps sind frei und uneingeschränkt, doch ihre richtige und verantwortungsvolle Nutzung ist die menschliche Pflicht jedes Einzelnen.'],
+    pt:['Sua segurança é o nosso compromisso.','Seus dados pertencem a você. Este princípio está no centro de cada produto iceX.','Sobre a iceX','A iceX é uma empresa de tecnologia e desenvolvimento de jogos. Já criamos diversos jogos e aplicativos, e vários outros produtos estão na fila de lançamento.','Segurança desde o projeto','Não criamos apenas software. Segurança e privacidade fazem parte da base de cada produto desde o primeiro dia, pois estão entre as nossas maiores prioridades.','Os dados ficam no seu dispositivo','Todos os aplicativos da iceX, incluindo os de chamadas de voz e vídeo, armazenam informações somente no seu próprio celular.','Criptografia no dispositivo','Suas chamadas e atividades nos aplicativos são criptografadas no seu próprio dispositivo.','Independência total','A iceX é uma empresa totalmente independente e privada, sem ligação com nenhum governo do mundo.','Seu dispositivo, sua responsabilidade','Como os dados ficam no seu celular, qualquer pessoa com acesso ao aparelho e à senha pode acessar suas informações. Escolha uma senha forte e proteja seu dispositivo.','Um espaço seguro para todos','Para sua própria segurança, evite debates políticos e comportamentos que incomodem ou assediem outras pessoas.','Use nossos aplicativos com responsabilidade.','Nossos aplicativos são livres e sem restrições, mas usá-los de forma correta e responsável é um dever humano de cada pessoa.'],
+    it:['La tua sicurezza è il nostro impegno.','I tuoi dati appartengono a te. Questo principio è al centro di ogni prodotto iceX.','Chi è iceX','iceX è un’azienda di tecnologia e sviluppo di giochi. Abbiamo creato vari giochi e app, e diversi altri prodotti sono in coda di rilascio.','Sicurezza fin dalla progettazione','Non ci limitiamo a creare software. Sicurezza e privacy sono parte delle fondamenta di ogni prodotto fin dal primo giorno, perché sono tra le nostre massime priorità.','I dati restano sul tuo dispositivo','Tutte le app iceX, comprese quelle per chiamate vocali e video, salvano le informazioni solo sul tuo telefono.','Crittografia sul dispositivo','Le tue chiamate e le tue attività nelle app sono crittografate sul tuo dispositivo.','Indipendenza totale','iceX è un’azienda completamente indipendente e privata, non legata ad alcun governo al mondo.','Il tuo dispositivo, la tua responsabilità','Poiché i dati sono salvati sul tuo telefono, chiunque abbia accesso al telefono e alla password può accedere alle tue informazioni. Scegli una password robusta e proteggi il tuo dispositivo.','Uno spazio sicuro per tutti','Per la tua sicurezza, evita i dibattiti politici e i comportamenti che disturbano o molestano gli altri.','Usa le nostre app in modo responsabile.','Le nostre app sono libere e senza restrizioni, ma usarle correttamente e con responsabilità è un dovere umano di ogni persona.'],
+    zh:['您的安全是我们的承诺。','您的数据属于您自己。这一原则是每款 iceX 产品的核心。','关于 iceX','iceX 是一家科技与游戏开发公司。我们已开发了多款游戏和应用，另有几款产品即将发布。','安全始于设计','我们不只是开发软件。安全与隐私从第一天起就融入每款产品的根基，因为它们是我们最重要的优先事项之一。','数据仅保存在您的设备上','所有 iceX 应用（包括语音和视频通话应用）仅将信息存储在您自己的手机上。','设备端加密','您的通话以及在应用中的活动都会在您自己的设备上加密。','完全独立','iceX 是一家完全独立的私营公司，不隶属于世界上任何政府。','您的设备，您的责任','由于数据存储在您的手机上，任何能接触到您的手机和密码的人都可以访问您的信息。请设置强密码并保护好您的设备。','人人安全的空间','为了您自身的安全，请避免政治争论以及任何令他人不快或骚扰他人的行为。','请负责任地使用我们的应用。','我们的应用自由且不受限制，但正确、负责任地使用它们是每个人的人道义务。'],
+    ja:['お客様の安全は私たちの約束です。','お客様のデータはお客様のものです。この原則はすべての iceX 製品の中核にあります。','iceX について','iceX はテクノロジーとゲーム開発の会社です。これまでに多様なゲームとアプリを開発し、さらに複数の製品が公開を控えています。','設計段階からのセキュリティ','私たちはソフトウェアを作るだけではありません。最優先事項のひとつとして、セキュリティとプライバシーを初日からすべての製品の基盤に組み込んでいます。','データは端末内だけに保存','音声・ビデオ通話アプリを含むすべての iceX アプリは、情報をお客様ご自身のスマートフォンにのみ保存します。','端末上での暗号化','通話やアプリ内での操作は、お客様ご自身の端末上で暗号化されます。','完全な独立性','iceX は完全に独立した民間企業であり、世界のいかなる政府とも関係がありません。','端末の管理はお客様の責任です','データはスマートフォンに保存されるため、端末とパスワードにアクセスできる人は誰でも情報を見ることができます。強力なパスワードを設定し、端末を守ってください。','誰もが安心できる場所','ご自身の安全のため、政治的な議論や、他人を不快にさせたり嫌がらせとなる行為はお控えください。','アプリを責任を持ってご利用ください。','私たちのアプリは自由で制限がありません。ただし、正しく責任を持って使うことは、すべての人の人としての務めです。'],
+    ko:['여러분의 보안은 우리의 약속입니다.','여러분의 데이터는 여러분의 것입니다. 이 원칙은 모든 iceX 제품의 핵심입니다.','iceX 소개','iceX는 기술 및 게임 개발 회사입니다. 지금까지 다양한 게임과 앱을 만들었으며, 여러 제품이 출시를 앞두고 있습니다.','설계부터 보안','우리는 소프트웨어만 만들지 않습니다. 보안과 개인정보 보호는 가장 중요한 우선순위이기에 첫날부터 모든 제품의 기반에 담겨 있습니다.','데이터는 내 기기에만 저장','음성 및 영상 통화 앱을 포함한 모든 iceX 앱은 정보를 여러분의 휴대폰에만 저장합니다.','기기 내 암호화','통화와 앱 내 활동은 여러분의 기기에서 암호화됩니다.','완전한 독립','iceX는 완전히 독립적인 민간 기업이며 세계 어느 정부와도 관련이 없습니다.','내 기기, 내 책임','데이터가 휴대폰에 저장되므로, 휴대폰과 비밀번호에 접근할 수 있는 사람은 누구나 정보를 볼 수 있습니다. 강력한 비밀번호를 사용하고 기기를 보호하세요.','모두를 위한 안전한 공간','본인의 안전을 위해 정치적 논쟁과 다른 사람을 불쾌하게 하거나 괴롭히는 행동은 삼가 주세요.','앱을 책임감 있게 사용해 주세요.','우리 앱은 자유롭고 제한이 없지만, 올바르고 책임감 있게 사용하는 것은 모든 사람의 인간적 도리입니다.'],
+    hi:['आपकी सुरक्षा हमारी प्रतिबद्धता है।','आपका डेटा आपका है। यह सिद्धांत हर iceX उत्पाद के केंद्र में है।','iceX के बारे में','iceX एक टेक्नोलॉजी और गेम डेवलपमेंट कंपनी है। हमने अब तक कई तरह के गेम और ऐप बनाए हैं, और कुछ और उत्पाद रिलीज़ की कतार में हैं।','डिज़ाइन से ही सुरक्षा','हम केवल सॉफ़्टवेयर नहीं बनाते। सुरक्षा और गोपनीयता हमारी सर्वोच्च प्राथमिकताओं में हैं, इसलिए वे पहले दिन से हर उत्पाद की नींव में शामिल हैं।','डेटा सिर्फ़ आपके डिवाइस पर','वॉइस और वीडियो कॉल ऐप सहित सभी iceX ऐप जानकारी केवल आपके अपने फ़ोन में सहेजते हैं।','डिवाइस पर एन्क्रिप्शन','आपकी कॉल और ऐप में आपकी गतिविधि आपके अपने डिवाइस पर एन्क्रिप्ट होती है।','पूर्ण स्वतंत्रता','iceX पूरी तरह स्वतंत्र निजी कंपनी है और दुनिया की किसी भी सरकार से जुड़ी नहीं है।','आपका डिवाइस, आपकी ज़िम्मेदारी','क्योंकि डेटा आपके फ़ोन में सहेजा जाता है, जिसके पास भी आपके फ़ोन और पासवर्ड तक पहुँच होगी वह आपकी जानकारी देख सकता है। मज़बूत पासवर्ड चुनें और अपने डिवाइस को सुरक्षित रखें।','सबके लिए सुरक्षित स्थान','अपनी सुरक्षा के लिए राजनीतिक बहसों और ऐसे व्यवहार से बचें जो दूसरों को परेशान या प्रताड़ित करे।','कृपया हमारे ऐप का ज़िम्मेदारी से उपयोग करें।','हमारे ऐप स्वतंत्र और बिना प्रतिबंध के हैं, लेकिन उनका सही और ज़िम्मेदार उपयोग हर इंसान का मानवीय कर्तव्य है।'],
+    id:['Keamanan Anda adalah komitmen kami.','Data Anda milik Anda. Prinsip ini menjadi inti dari setiap produk iceX.','Tentang iceX','iceX adalah perusahaan teknologi dan pengembangan game. Kami telah membuat berbagai game dan aplikasi, dan beberapa produk lainnya masih dalam antrean rilis.','Keamanan sejak perancangan','Kami tidak hanya membuat perangkat lunak. Keamanan dan privasi tertanam dalam fondasi setiap produk sejak hari pertama karena merupakan prioritas utama kami.','Data tetap di perangkat Anda','Semua aplikasi iceX, termasuk aplikasi panggilan suara dan video, menyimpan informasi hanya di ponsel Anda sendiri.','Enkripsi di perangkat','Panggilan dan aktivitas Anda di dalam aplikasi dienkripsi di perangkat Anda sendiri.','Independen sepenuhnya','iceX adalah perusahaan swasta yang sepenuhnya independen dan tidak berafiliasi dengan pemerintah mana pun di dunia.','Perangkat Anda, tanggung jawab Anda','Karena data disimpan di ponsel Anda, siapa pun yang memiliki akses ke ponsel dan kata sandi Anda dapat mengakses informasi Anda. Pilih kata sandi yang kuat dan lindungi perangkat Anda.','Ruang aman untuk semua','Demi keamanan Anda, hindari debat politik dan perilaku yang membuat orang lain tidak nyaman atau terganggu.','Mohon gunakan aplikasi kami secara bertanggung jawab.','Aplikasi kami bebas dan tanpa batasan, tetapi menggunakannya dengan benar dan bertanggung jawab adalah kewajiban kemanusiaan setiap orang.'],
+    ur:['آپ کی سلامتی ہمارا عہد ہے۔','آپ کا ڈیٹا آپ کی ملکیت ہے۔ یہ اصول ہر iceX پروڈکٹ کے مرکز میں ہے۔','iceX کے بارے میں','iceX ایک ٹیکنالوجی اور گیم ڈیولپمنٹ کمپنی ہے۔ ہم اب تک مختلف گیمز اور ایپس بنا چکے ہیں اور کئی مزید پروڈکٹس ریلیز کی قطار میں ہیں۔','ڈیزائن سے ہی سیکیورٹی','ہم صرف سافٹ ویئر نہیں بناتے۔ سیکیورٹی اور رازداری ہماری اعلیٰ ترین ترجیحات میں ہیں، اس لیے یہ پہلے دن سے ہر پروڈکٹ کی بنیاد میں شامل ہیں۔','ڈیٹا صرف آپ کے آلے پر','تمام iceX ایپس، بشمول وائس اور ویڈیو کال ایپس، معلومات صرف آپ کے اپنے فون میں محفوظ کرتی ہیں۔','آلے پر انکرپشن','آپ کی کالز اور ایپس میں آپ کی سرگرمی آپ کے اپنے آلے پر انکرپٹ ہوتی ہے۔','مکمل آزادی','iceX ایک مکمل طور پر آزاد نجی کمپنی ہے اور دنیا کی کسی بھی حکومت سے وابستہ نہیں۔','آپ کا آلہ، آپ کی ذمہ داری','چونکہ ڈیٹا آپ کے فون میں محفوظ ہوتا ہے، جس کے پاس بھی آپ کے فون اور پاس ورڈ تک رسائی ہو وہ آپ کی معلومات دیکھ سکتا ہے۔ مضبوط پاس ورڈ منتخب کریں اور اپنے آلے کی حفاظت کریں۔','سب کے لیے محفوظ جگہ','اپنی حفاظت کے لیے سیاسی بحثوں اور ایسے رویّے سے بچیں جو دوسروں کو ناراض یا تنگ کرے۔','براہ کرم ہماری ایپس کو ذمہ داری سے استعمال کریں۔','ہماری ایپس آزاد اور بغیر پابندی کے ہیں، لیکن انہیں درست اور ذمہ دارانہ طور پر استعمال کرنا ہر شخص کا انسانی فرض ہے۔'],
+    uk:['Ваша безпека — наше зобов’язання.','Ваші дані належать вам. Цей принцип лежить в основі кожного продукту iceX.','Про iceX','iceX — технологічна компанія та студія розробки ігор. Ми вже створили різноманітні ігри та застосунки, а ще кілька продуктів чекають на випуск.','Безпека за задумом','Ми не просто створюємо програми. Безпека та конфіденційність закладені в основу кожного продукту з першого дня, адже це один з наших головних пріоритетів.','Дані лише на вашому пристрої','Усі застосунки iceX, зокрема для голосових і відеодзвінків, зберігають інформацію лише на вашому телефоні.','Шифрування на пристрої','Ваші дзвінки та дії в застосунках шифруються на вашому власному пристрої.','Повна незалежність','iceX — повністю незалежна приватна компанія, не пов’язана з жодним урядом у світі.','Ваш пристрій — ваша відповідальність','Оскільки дані зберігаються на вашому телефоні, кожен, хто має доступ до телефону й пароля, може отримати вашу інформацію. Оберіть надійний пароль і захищайте пристрій.','Безпечний простір для всіх','Заради власної безпеки уникайте політичних суперечок і поведінки, що засмучує чи ображає інших.','Будь ласка, користуйтеся нашими застосунками відповідально.','Наші застосунки вільні й без обмежень, але правильне та відповідальне користування ними — людський обов’язок кожного.'],
+    pl:['Twoje bezpieczeństwo to nasze zobowiązanie.','Twoje dane należą do Ciebie. Ta zasada leży u podstaw każdego produktu iceX.','O iceX','iceX to firma technologiczna i producent gier. Stworzyliśmy już wiele gier i aplikacji, a kolejne produkty czekają na premierę.','Bezpieczeństwo już w projekcie','Nie tworzymy tylko oprogramowania. Bezpieczeństwo i prywatność są wbudowane w fundamenty każdego produktu od pierwszego dnia, bo to nasze najważniejsze priorytety.','Dane zostają na Twoim urządzeniu','Wszystkie aplikacje iceX, w tym do połączeń głosowych i wideo, przechowują informacje wyłącznie na Twoim telefonie.','Szyfrowanie na urządzeniu','Twoje połączenia i aktywność w aplikacjach są szyfrowane na Twoim urządzeniu.','Pełna niezależność','iceX to w pełni niezależna, prywatna firma, niezwiązana z żadnym rządem na świecie.','Twoje urządzenie, Twoja odpowiedzialność','Ponieważ dane są zapisane na Twoim telefonie, każdy, kto ma dostęp do telefonu i hasła, może uzyskać dostęp do Twoich informacji. Wybierz silne hasło i chroń urządzenie.','Bezpieczna przestrzeń dla wszystkich','Dla własnego bezpieczeństwa unikaj debat politycznych i zachowań, które denerwują lub nękają innych.','Korzystaj z naszych aplikacji odpowiedzialnie.','Nasze aplikacje są wolne i bez ograniczeń, ale właściwe i odpowiedzialne korzystanie z nich to ludzki obowiązek każdego.'],
+    nl:['Uw veiligheid is onze belofte.','Uw gegevens zijn van u. Dit principe staat centraal in elk iceX-product.','Over iceX','iceX is een technologie- en gamebedrijf. We hebben al diverse games en apps gemaakt en meerdere producten staan in de wachtrij voor release.','Veiligheid vanaf het ontwerp','Wij bouwen niet alleen software. Veiligheid en privacy zitten vanaf dag één in het fundament van elk product, omdat ze tot onze hoogste prioriteiten behoren.','Gegevens blijven op uw apparaat','Alle iceX-apps, ook onze spraak- en videobelapps, slaan informatie alleen op uw eigen telefoon op.','Versleuteling op het apparaat','Uw gesprekken en activiteiten in de apps worden op uw eigen apparaat versleuteld.','Volledige onafhankelijkheid','iceX is een volledig onafhankelijk, particulier bedrijf en is met geen enkele overheid ter wereld verbonden.','Uw apparaat, uw verantwoordelijkheid','Omdat gegevens op uw telefoon staan, kan iedereen met toegang tot uw telefoon en wachtwoord bij uw gegevens. Kies een sterk wachtwoord en bescherm uw apparaat.','Een veilige ruimte voor iedereen','Vermijd voor uw eigen veiligheid politieke discussies en gedrag dat anderen stoort of lastigvalt.','Gebruik onze apps op een verantwoorde manier.','Onze apps zijn vrij en onbeperkt, maar ze juist en verantwoord gebruiken is de menselijke plicht van ieder mens.'],
+    vi:['An toàn của bạn là cam kết của chúng tôi.','Dữ liệu của bạn thuộc về bạn. Nguyên tắc này nằm ở cốt lõi của mọi sản phẩm iceX.','Về iceX','iceX là công ty công nghệ và phát triển game. Chúng tôi đã tạo ra nhiều game và ứng dụng, và một số sản phẩm khác đang chờ phát hành.','An ninh từ khâu thiết kế','Chúng tôi không chỉ làm phần mềm. Bảo mật và quyền riêng tư được đặt vào nền tảng của mọi sản phẩm ngay từ ngày đầu vì đó là ưu tiên hàng đầu của chúng tôi.','Dữ liệu chỉ nằm trên thiết bị của bạn','Mọi ứng dụng iceX, kể cả ứng dụng gọi thoại và video, chỉ lưu thông tin trên điện thoại của chính bạn.','Mã hóa ngay trên thiết bị','Cuộc gọi và hoạt động của bạn trong ứng dụng được mã hóa trên thiết bị của bạn.','Hoàn toàn độc lập','iceX là công ty tư nhân hoàn toàn độc lập và không liên kết với bất kỳ chính phủ nào trên thế giới.','Thiết bị của bạn, trách nhiệm của bạn','Vì dữ liệu được lưu trên điện thoại của bạn, bất kỳ ai có quyền truy cập điện thoại và mật khẩu đều có thể xem thông tin của bạn. Hãy chọn mật khẩu mạnh và bảo vệ thiết bị.','Không gian an toàn cho mọi người','Vì sự an toàn của bạn, hãy tránh tranh luận chính trị và những hành vi làm phiền hoặc quấy rối người khác.','Vui lòng sử dụng ứng dụng của chúng tôi một cách có trách nhiệm.','Ứng dụng của chúng tôi tự do và không giới hạn, nhưng sử dụng đúng cách và có trách nhiệm là bổn phận con người của mỗi người.'],
+    sv:['Din säkerhet är vårt löfte.','Dina data tillhör dig. Den principen ligger i kärnan av varje iceX-produkt.','Om iceX','iceX är ett teknik- och spelutvecklingsföretag. Vi har redan skapat flera spel och appar, och fler produkter väntar på lansering.','Säkerhet från grunden','Vi bygger inte bara programvara. Säkerhet och integritet byggs in i grunden av varje produkt från första dagen, eftersom de är bland våra viktigaste prioriteringar.','Data stannar på din enhet','Alla iceX-appar, även våra röst- och videosamtalsappar, lagrar information endast på din egen telefon.','Kryptering på enheten','Dina samtal och din aktivitet i apparna krypteras på din egen enhet.','Full oberoende','iceX är ett helt oberoende, privat företag och är inte knutet till någon regering i världen.','Din enhet, ditt ansvar','Eftersom data lagras på din telefon kan alla med tillgång till telefonen och lösenordet komma åt din information. Välj ett starkt lösenord och skydda din enhet.','En trygg plats för alla','För din egen säkerhet, undvik politiska debatter och beteenden som stör eller trakasserar andra.','Använd våra appar på ett ansvarsfullt sätt.','Våra appar är fria och utan begränsningar, men att använda dem rätt och ansvarsfullt är varje människas mänskliga plikt.']
+  };
+
+  var lang = 'en', ci = 7;
+  try {
+    var sl = localStorage.getItem('icex-lang2'); if (sl && T[sl]) lang = sl;
+    var sc = parseInt(localStorage.getItem('icex-color'), 10); if (sc >= 0 && sc < HEX.length) ci = sc;
+  } catch (e) {}
+
+  var cb = document.getElementById('cb'), lb = document.getElementById('lb');
+  var cm = document.getElementById('cm'), lm = document.getElementById('lm');
+  var rgb = [0, 255, 102];
+
+  function setColor(i) {
+    ci = i;
+    var h = HEX[i];
+    rgb = [parseInt(h.substr(1,2),16), parseInt(h.substr(3,2),16), parseInt(h.substr(5,2),16)];
+    var c = rgb.join(',');
+    root.style.setProperty('--accent', h);
+    root.style.setProperty('--line', 'rgba(' + c + ',.34)');
+    root.style.setProperty('--glow', 'rgba(' + c + ',.45)');
+    root.style.setProperty('--soft', 'rgba(' + c + ',.10)');
+    document.getElementById('cd').style.background = h;
+    try { localStorage.setItem('icex-color', i); } catch (e) {}
+    buildColors();
+  }
+
+  function buildColors() {
+    document.getElementById('cn').textContent = (CN[lang]||CN.en)[ci];
+    cm.innerHTML = '';
+    HEX.forEach(function (h, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt' + (i === ci ? ' sel' : '');
+      b.style.transitionDelay = (i * 18) + 'ms';
+      b.innerHTML = '<span class="dot" style="background:' + h + '"></span><span>' + (CN[lang]||CN.en)[i] + '</span>';
+      b.onclick = function () { setColor(i); close(); };
+      cm.appendChild(b);
+    });
+  }
+
+  function buildLangs() {
+    lm.innerHTML = '';
+    LANGS.forEach(function (l, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt' + (l[0] === lang ? ' sel' : '');
+      b.style.transitionDelay = (i * 25) + 'ms';
+      b.textContent = l[1];
+      b.onclick = function () { setLang(l[0]); close(); };
+      lm.appendChild(b);
+    });
+  }
+
+  function setLang(code) {
+    lang = code;
+    var l = LANGS.filter(function (x) { return x[0] === code; })[0];
+    root.lang = code; root.dir = l[2];
+    document.getElementById('ln').textContent = code.toUpperCase();
+    document.querySelectorAll('[data-i]').forEach(function (el) {
+      el.textContent = T[code][el.getAttribute('data-i')];
+    });
+    try { localStorage.setItem('icex-lang2', code); } catch (e) {}
+    buildLangs(); buildColors();
+  }
+
+  function close() { cm.classList.remove('open'); lm.classList.remove('open'); }
+  cb.onclick = function (e) { e.stopPropagation(); var o = cm.classList.contains('open'); close(); if (!o) cm.classList.add('open'); };
+  lb.onclick = function (e) { e.stopPropagation(); var o = lm.classList.contains('open'); close(); if (!o) lm.classList.add('open'); };
+  document.addEventListener('click', close);
+
+  setLang(lang);
+  setColor(ci);
+
+  /* binary rain */
+  var canvas = document.getElementById('rain'), ctx = canvas.getContext('2d');
+  var size = 16, cols = 0, drops = [];
+  function resize() {
+    var dpr = window.devicePixelRatio || 1;
+    canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cols = Math.ceil(innerWidth / size); drops = [];
+    for (var i = 0; i < cols; i++) drops.push(Math.random() * -50);
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, innerWidth, innerHeight);
+  }
+  resize(); addEventListener('resize', resize);
+  setInterval(function () {
+    ctx.fillStyle = 'rgba(0,0,0,0.08)'; ctx.fillRect(0, 0, innerWidth, innerHeight);
+    ctx.font = size + 'px monospace';
+    var base = 'rgb(' + rgb.join(',') + ')';
+    var bright = 'rgb(' + rgb.map(function (v) { return Math.min(255, v + 110); }).join(',') + ')';
+    for (var i = 0; i < cols; i++) {
+      var y = drops[i] * size;
+      ctx.fillStyle = Math.random() > 0.96 ? bright : base;
+      ctx.fillText(Math.random() > 0.5 ? '1' : '0', i * size, y);
+      if (y > innerHeight && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+  }, 50);
+})();
+</script>
+</body>
+</html>
